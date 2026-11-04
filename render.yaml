@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: campuspool
+    runtime: python
+    plan: free
+    # frontend/dist is committed, so the host only needs Python. Don't add rootDir:
+    # Render hides everything outside it, and Django needs to read frontend/dist.
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: gunicorn --chdir backend campuspool.wsgi:application --bind 0.0.0.0:$PORT --workers 2
+    # V1 must not change until it's graded, so pushes don't redeploy.
+    # To publish a new version, use Manual Deploy in the Render dashboard.
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.4
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com
