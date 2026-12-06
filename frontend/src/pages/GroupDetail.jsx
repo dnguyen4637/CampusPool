@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { api } from '../api.js'
 import { BackLink } from '../components/BackLink.jsx'
 import { ErrorNotice, LoadFallback } from '../components/Feedback.jsx'
+import { HelpPanel } from '../components/HelpPanel.jsx'
 import { CheckIcon } from '../components/Icons.jsx'
 import { PersonChip, PersonDialog } from '../components/PersonDialog.jsx'
 import { ProgressBar } from '../components/ProgressBar.jsx'
@@ -39,6 +40,43 @@ function MemberPanel({ group, onLeft }) {
         </button>
         {error && <ErrorNotice error={error} />}
       </div>
+    </div>
+  )
+}
+
+// What the visitor can do here depends on how they relate to the group.
+function GroupHelp({ group }) {
+  const { apartment } = group
+  return (
+    <div className="group-help">
+      <HelpPanel summary="How does this group page work?">
+        <ul>
+          <li>
+            The bar counts everyone in the group, including the organizer. The deal needs{' '}
+            {group.needed} by {longDate(apartment.deadline)}.
+          </li>
+          <li>
+            Select any name to see that student&apos;s budget, floorplan, and pets answer, plus their
+            note if they added one.
+          </li>
+          {group.myStatus === 'organizer' && (
+            <li>
+              As the organizer, you can take someone out with Remove and confirm with Yes, remove.
+              There&apos;s no way to add them back here, and the organizer can&apos;t leave their own
+              group.
+            </li>
+          )}
+          {group.myStatus === 'member' && (
+            <li>Leave group takes you off the member list right away. You can join again later.</li>
+          )}
+          {!group.myStatus && (
+            <li>
+              Join Group opens a short form. When you submit it you&apos;re added right away, with no
+              approval step, and you can leave later.
+            </li>
+          )}
+        </ul>
+      </HelpPanel>
     </div>
   )
 }
@@ -174,6 +212,8 @@ export function GroupDetail() {
           {money(apartment.discount)} off monthly rent.
         </p>
       </div>
+
+      <GroupHelp group={group} />
 
       <h2 ref={membersHeadingRef} tabIndex={-1} className="section-title members-title">
         Members ({group.members.length})

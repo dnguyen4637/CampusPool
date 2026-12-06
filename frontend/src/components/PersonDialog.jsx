@@ -69,6 +69,12 @@ export function PersonDialog({ person, role, onClose }) {
               <dd>{person.pets ? 'Yes' : 'No'}</dd>
             </div>
           </dl>
+          {person.notes && (
+            <section>
+              <h3>Additional Notes</h3>
+              <p className="member-notes">{person.notes}</p>
+            </section>
+          )}
           <div className="button-row">
             {person.isYou && (
               <Link to="/profile" className="btn btn--secondary">

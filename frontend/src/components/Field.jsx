@@ -1,12 +1,12 @@
 import { useId } from 'react'
 
-export function Field({ label, error, hint, ...inputProps }) {
+export function Field({ as: Control = 'input', label, error, hint, ...inputProps }) {
   const id = useId()
   const messageId = `${id}-message`
   return (
     <div className={`field${error ? ' field--invalid' : ''}`}>
       <label htmlFor={id}>{label}</label>
-      <input
+      <Control
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={error || hint ? messageId : undefined}

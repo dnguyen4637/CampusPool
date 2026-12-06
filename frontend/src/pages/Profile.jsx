@@ -5,6 +5,7 @@ import { useAuth } from '../auth.jsx'
 import { Avatar } from '../components/Avatar.jsx'
 import { ErrorNotice, Spinner } from '../components/Feedback.jsx'
 import { Field } from '../components/Field.jsx'
+import { HelpPanel } from '../components/HelpPanel.jsx'
 import { ProgressBar } from '../components/ProgressBar.jsx'
 import { StatusTag } from '../components/StatusTag.jsx'
 import { fullName, shortDate } from '../format.js'
@@ -140,26 +141,53 @@ function MyGroupCard({ group }) {
   )
 }
 
+function MyGroupsHelp({ empty }) {
+  return (
+    <div className="my-groups-help">
+      <HelpPanel summary="What's in My Groups?">
+        <ul>
+          <li>Groups you join or organize show up here.</li>
+          <li>
+            Each card shows your role, the deadline to sign, and how many students the group has
+            out of the number its deal needs.
+          </li>
+          <li>
+            {empty
+              ? 'To add one, open Apartments, pick a listing, open a group, and select Join Group.'
+              : 'Open a card to see the members, or to leave a group you joined.'}
+          </li>
+        </ul>
+      </HelpPanel>
+    </div>
+  )
+}
+
 function MyGroups() {
   const { data, error, reload } = useApi('/me/groups')
   if (error) return <ErrorNotice error={error} onRetry={reload} />
   if (!data) return <Spinner label="Loading your groups…" />
   if (data.groups.length === 0) {
     return (
-      <div className="empty-state empty-state--card">
-        <p>You&apos;re not in any groups yet. Find an apartment with a deal, then join a group.</p>
-        <Link to="/apartments" className="btn btn--primary">
-          Browse apartments
-        </Link>
-      </div>
+      <>
+        <MyGroupsHelp empty />
+        <div className="empty-state empty-state--card">
+          <p>You&apos;re not in any groups yet. Find an apartment with a deal, then join a group.</p>
+          <Link to="/apartments" className="btn btn--primary">
+            Browse apartments
+          </Link>
+        </div>
+      </>
     )
   }
   return (
-    <div className="my-groups">
-      {data.groups.map((group) => (
-        <MyGroupCard key={group.id} group={group} />
-      ))}
-    </div>
+    <>
+      <MyGroupsHelp empty={false} />
+      <div className="my-groups">
+        {data.groups.map((group) => (
+          <MyGroupCard key={group.id} group={group} />
+        ))}
+      </div>
+    </>
   )
 }
 

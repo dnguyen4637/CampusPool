@@ -218,10 +218,17 @@ summary {
   background: var(--gold-tint);
 }
 
-.help__body ol {
+.help__body ol,
+.help__body ul {
   display: grid;
   gap: 4px;
   padding-left: 22px;
+}
+
+.groups-section .help,
+.group-help,
+.my-groups-help {
+  margin-top: 8px;
 }
 
 .section-title {
@@ -541,7 +548,7 @@ legend {
   font-weight: 650;
 }
 
-.field input {
+.field :is(input, textarea) {
   width: 100%;
   min-height: 46px;
   padding: 10px 12px;
@@ -550,13 +557,26 @@ legend {
   background: var(--surface);
 }
 
-.field input:hover {
+.field :is(input, textarea):hover {
   border-color: var(--ink-soft);
 }
 
-.field--invalid input {
+.field--invalid :is(input, textarea) {
   border-color: var(--red);
   background: #fffafa;
+}
+
+textarea { font: inherit; resize: vertical; }
+.member-notes { white-space: pre-wrap; overflow-wrap: anywhere; }
+.select-label { font-weight: 650; }
+.sort-control { display: inline-flex; align-items: center; gap: 8px; }
+.results-bar select, .filters select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  padding: 7px;
 }
 
 .field__error {

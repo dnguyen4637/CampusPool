@@ -1,5 +1,6 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { LoadFallback } from '../components/Feedback.jsx'
+import { HelpPanel } from '../components/HelpPanel.jsx'
 import { CheckIcon } from '../components/Icons.jsx'
 import { ProgressBar } from '../components/ProgressBar.jsx'
 import { fullName, longDate, money } from '../format.js'
@@ -33,13 +34,13 @@ export function JoinConfirmation() {
           <ProgressBar signed={group.signed} needed={group.needed} />
         </div>
         <p className="muted">
-          If the group reaches {group.needed} students by {longDate(apartment.deadline)}, everyone
-          signs and saves {money(apartment.discount)} a month.
+          The deal takes {money(apartment.discount)} off monthly rent once the group reaches{' '}
+          {group.needed} students by {longDate(apartment.deadline)}.
         </p>
       </section>
 
       <section className="card-section" aria-labelledby="details-title">
-        <h2 id="details-title">What you shared with the group</h2>
+        <h2 id="details-title">What you entered</h2>
         <dl className="facts">
           <div>
             <dt>Name</dt>
@@ -67,8 +68,24 @@ export function JoinConfirmation() {
             <dt>Pets</dt>
             <dd>{details.pets === 'yes' ? 'Yes' : 'No'}</dd>
           </div>
+          {details.notes && (
+            <div>
+              <dt>Notes</dt>
+              <dd className="member-notes">{details.notes}</dd>
+            </div>
+          )}
         </dl>
       </section>
+
+      <HelpPanel summary="What can I do next?">
+        <ul>
+          <li>Go to Profile lists this group under My Groups, with its deadline and progress bar.</li>
+          <li>
+            Back to {group.name} shows the member list. Select your name to see your entry as it
+            appears there, or use Leave group if you change your mind.
+          </li>
+        </ul>
+      </HelpPanel>
 
       <div className="button-row">
         <Link to="/profile" className="btn btn--primary">

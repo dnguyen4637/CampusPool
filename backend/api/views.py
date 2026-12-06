@@ -29,6 +29,10 @@ DEMO = "demo"
 CUSTOM = "custom"
 CONTACT_FIELDS = ("firstName", "lastName", "email", "phone")
 MAX_FIELD_LENGTH = 80  # keeps the session cookie under the browsers' 4 KB limit
+MAX_NOTES_LENGTH = 240
+# Notes for every group this browser joined, across its accounts. Past this the
+# session cookie can outgrow the browser's 4 KB limit and silently disappear.
+MAX_NOTES_PER_BROWSER = 1500
 BUDGET_MIN = 500
 BUDGET_MAX = 3000
 JOINED_STUDENT_ID = 0  # A signed-up account in a roster; it has no entry in dummy_data.
@@ -156,6 +160,7 @@ def _joined_student_json(request, group):
         "floorplan": record["floorplan"],
         "budgetMin": record["budgetMin"],
         "budgetMax": record["budgetMax"],
+        "notes": record.get("notes", ""),
         "pets": record["pets"] == "yes",
         "isYou": True,
     }
@@ -365,6 +370,22 @@ def membership(request, group_id):
     if floorplan not in apartment["floorplans"]:
         errors["floorplan"] = "Choose a floorplan."
 
+    notes = body.get("notes") or ""
+    if not isinstance(notes, str) or len(notes) > MAX_NOTES_LENGTH:
+        errors["notes"] = f"Use up to {MAX_NOTES_LENGTH} characters for your notes."
+    else:
+        notes = notes.strip()
+        used = sum(
+            len(record.get("notes", ""))
+            for account_groups in request.session.get("joined", {}).values()
+            for record in account_groups.values()
+        )
+        if used + len(notes) > MAX_NOTES_PER_BROWSER:
+            errors["notes"] = (
+                "Your notes in other groups already use most of the space this prototype "
+                "allows. Shorten this note or leave it blank."
+            )
+
     pets = body.get("pets")
     if pets not in ("yes", "no"):
         errors["pets"] = "Tell the group whether you have pets."
@@ -373,6 +394,7 @@ def membership(request, group_id):
         return JsonResponse({"errors": errors}, status=400)
 
     joined[key] = {
+        "notes": notes,
         **contact,
         "budgetMin": budget_min,
         "budgetMax": budget_max,

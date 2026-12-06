@@ -1,3 +1,5 @@
+import pathlib
+
 from django.test import Client, SimpleTestCase
 
 from . import dummy_data as data
@@ -39,6 +41,15 @@ class DummyDataTests(SimpleTestCase):
             self.assertEqual(len(group["members"]), len(set(group["members"])), group["name"])
             needed = data.APARTMENT_BY_ID[group["apartmentId"]]["studentsNeeded"]
             self.assertLess(len(group["members"]), needed, group["name"])
+
+    def test_every_listing_is_complete(self):
+        images = pathlib.Path(__file__).resolve().parents[2] / "frontend" / "public"
+        self.assertEqual(len(data.APARTMENTS), 12)
+        for apartment in data.APARTMENTS:
+            self.assertEqual(apartment["dealRent"], apartment["rent"] - apartment["discount"], apartment["name"])
+            self.assertTrue(any(g["apartmentId"] == apartment["id"] for g in data.GROUPS), apartment["name"])
+            for photo in apartment["photos"]:
+                self.assertTrue((images / photo["src"].lstrip("/")).is_file(), photo["src"])
 
     def test_every_student_has_complete_preferences(self):
         for student in data.STUDENTS.values():
@@ -146,12 +157,56 @@ class MembershipTests(SimpleTestCase):
         self.assertIsNone(group["myStatus"])
         self.assertEqual(group["signed"], 3)
 
+    def test_notes_are_optional_kept_per_group_and_keep_line_breaks(self):
+        client = demo_client()
+        self.assertEqual(post(client, "/api/groups/1/membership", JOIN_BODY).status_code, 201)
+        self.assertEqual(client.get("/api/groups/1").json()["members"][-1]["notes"], "")
+        body = {**JOIN_BODY, "floorplan": "4B2B", "notes": "  Night owl\nMoving in August  "}
+        self.assertEqual(post(client, "/api/groups/9/membership", body).status_code, 201)
+        self.assertEqual(client.get("/api/groups/9").json()["members"][-1]["notes"], "Night owl\nMoving in August")
+        self.assertEqual(client.get("/api/groups/1").json()["members"][-1]["notes"], "")
+
+    def test_null_note_counts_as_blank(self):
+        response = post(demo_client(), "/api/groups/1/membership", {**JOIN_BODY, "notes": None})
+        self.assertEqual(response.status_code, 201)
+
+    def test_note_too_long_is_rejected(self):
+        response = post(demo_client(), "/api/groups/1/membership", {**JOIN_BODY, "notes": "x" * 241})
+        self.assertEqual(set(response.json()["errors"]), {"notes"})
+
+    def test_long_notes_everywhere_cannot_overflow_the_session_cookie(self):
+        import random, string
+        client = demo_client()
+        for group in data.GROUPS:
+            floorplan = data.APARTMENT_BY_ID[group["apartmentId"]]["floorplans"][0]
+            note = "".join(random.choices(string.ascii_letters, k=240))
+            response = post(client, f"/api/groups/{group['id']}/membership", {**JOIN_BODY, "floorplan": floorplan, "notes": note})
+            if response.status_code == 400:
+                self.assertEqual(set(response.json()["errors"]), {"notes"})
+                response = post(client, f"/api/groups/{group['id']}/membership", {**JOIN_BODY, "floorplan": floorplan})
+        self.assertLess(len(client.cookies["sessionid"].value), 3800)
+        self.assertEqual(client.get("/api/me/groups").status_code, 200)
+
+    def test_membership_from_before_notes_existed_still_renders(self):
+        client = demo_client()
+        session = client.session
+        record = dict(JOIN_BODY)  # saved before the notes field existed
+        session["account"] = "demo"
+        session["joined"] = {"demo": {"1": record}}
+        session.save()
+        client.cookies["sessionid"] = session.session_key
+        group = client.get("/api/groups/1").json()
+        self.assertEqual(group["myStatus"], "member")
+        self.assertEqual(group["members"][-1]["notes"], "")
+
     def test_membership_survives_logging_out_and_back_in(self):
         client = demo_client()
-        post(client, "/api/groups/1/membership", JOIN_BODY)
+        post(client, "/api/groups/1/membership", {**JOIN_BODY, "notes": "Early riser"})
         post(client, "/api/logout")
         post(client, "/api/login", {"email": data.DEMO_EMAIL, "password": data.DEMO_PASSWORD})
-        self.assertEqual(client.get("/api/groups/1").json()["myStatus"], "member")
+        group = client.get("/api/groups/1").json()
+        self.assertEqual(group["myStatus"], "member")
+        self.assertEqual(group["members"][-1]["notes"], "Early riser")
 
     def test_reviewers_sharing_the_demo_login_stay_separate(self):
         first, second = demo_client(), demo_client()

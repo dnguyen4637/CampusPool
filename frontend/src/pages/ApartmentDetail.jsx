@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar.jsx'
 import { BackLink } from '../components/BackLink.jsx'
 import { LoadFallback } from '../components/Feedback.jsx'
+import { HelpPanel } from '../components/HelpPanel.jsx'
 import { ChevronDownIcon, ChevronRightIcon } from '../components/Icons.jsx'
 import { ProgressBar } from '../components/ProgressBar.jsx'
 import { StatusTag } from '../components/StatusTag.jsx'
@@ -134,6 +135,25 @@ export function ApartmentDetail() {
         <p className="page-intro">
           These students plan to sign together. Open a group to see who&apos;s in it and join.
         </p>
+        <HelpPanel summary="How do I pick a group?">
+          <ul>
+            <li>
+              Each group counts toward the deal on its own: a group needs {apartment.studentsNeeded}{' '}
+              students by {longDate(apartment.deadline)} for {money(apartment.discount)} off the{' '}
+              {money(apartment.rent)} monthly rent, which makes it {money(apartment.dealRent)}.
+            </li>
+            <li>The bar on each card shows how many students are in that group so far.</li>
+            <li>
+              You&apos;ll pick a floorplan when you join. This apartment offers{' '}
+              {apartment.floorplans.join(', ')} (bedrooms and bathrooms, so 4B2B is 4 bedrooms and 2
+              bathrooms).
+            </li>
+            <li>
+              Open a card to see the group&apos;s members and join. Groups you&apos;re already in are
+              tagged Member or Organizer.
+            </li>
+          </ul>
+        </HelpPanel>
         <div className="group-list">
           {apartment.groups.map((group) => (
             <GroupCard key={group.id} group={group} />
