@@ -570,7 +570,7 @@ textarea { font: inherit; resize: vertical; }
 .member-notes { white-space: pre-wrap; overflow-wrap: anywhere; }
 .select-label { font-weight: 650; }
 .sort-control { display: inline-flex; align-items: center; gap: 8px; }
-.results-bar select, .filters select {
+.results-bar select {
   font: inherit;
   color: var(--ink);
   background: var(--surface);
@@ -1699,3 +1699,30 @@ textarea { font: inherit; resize: vertical; }
     transform: none;
   }
 }
+
+/* Min and max rent on the Apartments page */
+.rent-range {
+  width: 100%;
+  margin-bottom: 4px;
+}
+.rent-range__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 9.5rem));
+  gap: 12px;
+  margin-top: 6px;
+}
+.rent-range .field label { font-weight: 600; font-size: 0.9375rem; }
+.rent-range .field input { min-height: 42px; padding: 8px 10px; }
+.rent-range__error {
+  color: var(--red);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.rent-range__error:not(:empty) { margin-top: 6px; }
+.rent-range__note {
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+.rent-slider { max-width: 26rem; margin-top: 2px; }
+.rent-slider .budget__value { font-size: 1rem; }
